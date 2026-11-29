@@ -45,7 +45,7 @@ PY
 	# No remote assets: the directory rejects themes that make network calls.
 	! grep -nE 'url\(["'\'']?(https?:)?//|@import' theme.css || fail "theme.css loads a remote asset"
 
-	# Screenshot 512x288, PNGs carry no text chunks (only IHDR, PLTE, tRNS, iCCP, IDAT, IEND).
+	# Screenshot at least 1200px wide (high-res for community.obsidian.md hero/lightbox), PNGs carry no text chunks (only IHDR, PLTE, tRNS, iCCP, IDAT, IEND).
 	python3 - <<'PY' || fail "png"
 import glob, struct
 ok = {"IHDR", "PLTE", "tRNS", "iCCP", "IDAT", "IEND"}
@@ -59,8 +59,8 @@ for f in ["screenshot.png"] + sorted(glob.glob("docs/*.png")):
     assert not extra, f"{f}: extra chunks {sorted(extra)}"
     if f == "screenshot.png":
         w, h = struct.unpack(">II", d[16:24])
-        assert (w, h) == (512, 288), f"screenshot.png is {w}x{h}, want 512x288"
-print(f"ok png: screenshot 512x288, {len(glob.glob('docs/*.png')) + 1} files with no metadata chunks")
+        assert w >= 1200 and h >= 675, f"screenshot.png is {w}x{h}, want at least 1200x675"
+print(f"ok png: screenshot {w}x{h}, {len(glob.glob('docs/*.png')) + 1} files with no metadata chunks")
 PY
 
 	# Tests, including tests/glass-only.sh: no solid or non-glass mode may return.
