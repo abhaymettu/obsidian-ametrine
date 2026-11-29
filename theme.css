@@ -8,7 +8,7 @@
   2. Shared tokens: type, radii, motion, glass recipe
   3. Dark mode palette
   4. Light mode palette
-  5. Presets: accent, font, solid surfaces
+  5. Presets: accent, font, glass tint
   6. Workspace, tabs, sidebars, status bar
   7. Editor typography
   8. Properties, tags, code
@@ -60,11 +60,11 @@ settings:
     default: '#552fd0'
   - id: am-window-opacity
     title: Glass opacity
-    description: From clear glass (0) to solid (1). Needs translucency on (Settings, Appearance). Without it the background is always solid
+    description: From the clearest glass (0) to the darkest (0.8). Needs translucency on (Settings, Appearance)
     type: variable-number-slider
     default: 0.35
     min: 0
-    max: 1
+    max: 0.8
     step: 0.01
   - id: am-accent
     title: Accent
@@ -81,11 +81,6 @@ settings:
         value: am-accent-amber
       - label: Obsidian accent color
         value: am-accent-obsidian
-  - id: am-solid
-    title: Solid surfaces
-    description: Turn off blur and translucency
-    type: class-toggle
-    default: false
   - id: am-blur
     title: Glass blur
     type: variable-number-slider
@@ -498,7 +493,7 @@ body {
   --am-code-bg: hsl(var(--am-hue) var(--am-sat) 10.5%);
   /* Window glass: dark smoked violet at every opacity. macOS vibrancy behind
      the window is a flat mid grey, so the glass darkens through alpha: even the
-     clearest setting keeps 0.55, and 1 is solid obsidian violet. */
+     clearest setting keeps 0.55, and the darkest (0.8) keeps 0.91. */
   --am-translucent: hsl(var(--am-hue) calc(50% * var(--am-k)) calc(8% - 3% * var(--am-window-opacity)) / calc(0.55 + 0.45 * var(--am-window-opacity)));
   --am-sheen: radial-gradient(90% 60% at 0% 0%, hsl(var(--am-hue) calc(70% * var(--am-k)) 38% / 0.12), transparent 60%);
   --am-window-rim: inset 0 1px 0 hsl(var(--am-hue) calc(100% * var(--am-k)) 89% / 0.08);
@@ -741,17 +736,7 @@ body.am-font-editorial {
   --h3-letter-spacing: 0;
 }
 
-/* Solid surfaces: Style Settings toggle, and the system preference */
-body.theme-dark.am-solid,
-body.theme-light.am-solid {
-  --am-glass-filter: none;
-  --suggestion-backdrop-filter: none;
-  --menu-backdrop-filter: none;
-  --prompt-backdrop-filter: none;
-  --am-glass-fill: var(--am-raised);
-  --am-glass-fill-strong: var(--am-raised);
-  --am-recess: var(--am-raised);
-}
+/* The system preference for reduced transparency */
 @media (prefers-reduced-transparency: reduce) {
   body.theme-dark,
   body.theme-light {
@@ -799,10 +784,6 @@ body.is-translucent:not(.is-fullscreen) .app-container {
   background-image: var(--am-sheen);
   box-shadow: var(--am-window-rim);
 }
-body.is-translucent:not(.is-fullscreen).am-solid .app-container {
-  background-color: var(--am-canvas);
-  background-image: none;
-}
 @media (prefers-reduced-transparency: reduce) {
   body.is-translucent:not(.is-fullscreen) .app-container {
     background-color: var(--am-canvas);
@@ -823,42 +804,45 @@ body.is-translucent.theme-light {
   --suggestion-backdrop-filter: none;
 }
 @media (prefers-reduced-transparency: no-preference) {
-  body.is-translucent.theme-dark:not(.am-solid) {
+  body.is-translucent.theme-dark {
     --am-glass-fill: hsl(var(--am-hue) var(--am-sat) 13% / 0.94);
     --am-glass-fill-strong: hsl(var(--am-hue) var(--am-sat) 13% / 0.97);
   }
-  body.is-translucent.theme-light:not(.am-solid) {
+  body.is-translucent.theme-light {
     --am-glass-fill: hsl(var(--am-hue) var(--am-sat) 98% / 0.94);
     --am-glass-fill-strong: hsl(var(--am-hue) var(--am-sat) 98% / 0.97);
   }
 }
 /* Text stays sharp over a bright desktop */
-body.theme-dark.is-translucent:not(.am-solid) .workspace {
+body.theme-dark.is-translucent .workspace {
   text-shadow: 0 1px 2px rgb(0 0 0 / 0.22);
 }
 @media (prefers-reduced-transparency: no-preference) {
-  body.is-translucent:not(.is-fullscreen):not(.am-solid) {
+  body.is-translucent:not(.is-fullscreen) {
     --code-background: var(--am-code-glass);
     --status-bar-background: transparent;
     --status-bar-border-color: transparent;
   }
-  body.is-translucent:not(.is-fullscreen):not(.am-solid) .workspace {
+  body.is-translucent:not(.is-fullscreen) .workspace {
     --background-primary: transparent;
     --background-secondary: transparent;
   }
-  body.theme-light.is-translucent:not(.is-fullscreen):not(.am-solid) .workspace-split.mod-root {
+  body.theme-light.is-translucent:not(.is-fullscreen) .workspace-split.mod-root {
     --am-base: var(--am-sheet-glass);
   }
 }
 
 /* Every pane surface is clear, so the window tone is the only fill */
 body.theme-dark .workspace,
-body.is-translucent:not(.am-solid) .workspace {
+body.is-translucent .workspace {
   --background-primary: transparent;
   --background-secondary: transparent;
+  /* Obsidian resolves these on body, so the focused view header would keep an opaque fill */
+  --file-header-background: transparent;
+  --file-header-background-focused: transparent;
 }
 body.theme-dark .workspace :is(.workspace-split, .workspace-tabs, .workspace-tab-container, .workspace-leaf, .workspace-leaf-content, .workspace-tab-header-container, .view-header, .view-content, .markdown-source-view, .markdown-preview-view, .markdown-reading-view, .cm-editor, .cm-scroller, .cm-gutters, .metadata-container),
-body.is-translucent:not(.am-solid) .workspace :is(.workspace-leaf-content, .view-header, .view-content, .markdown-source-view, .markdown-preview-view, .cm-editor, .cm-scroller, .metadata-container) {
+body.is-translucent .workspace :is(.workspace-leaf-content, .view-header, .view-content, .markdown-source-view, .markdown-preview-view, .cm-editor, .cm-scroller, .metadata-container) {
   background-color: transparent;
 }
 
@@ -1345,8 +1329,8 @@ a.tag {
 .bases-table-container .bases-thead {
   background-color: var(--am-canvas);
 }
-body.is-translucent:not(.am-solid) .bases-thead,
-body.is-translucent:not(.am-solid) .bases-table-container .bases-thead {
+body.is-translucent .bases-thead,
+body.is-translucent .bases-table-container .bases-thead {
   background-color: transparent;
 }
 .bases-td,

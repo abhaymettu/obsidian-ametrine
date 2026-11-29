@@ -63,24 +63,24 @@ for f in ["screenshot.png"] + sorted(glob.glob("docs/*.png")):
 print(f"ok png: screenshot 512x288, {len(glob.glob('docs/*.png')) + 1} files with no metadata chunks")
 PY
 
-	# Tests.
+	# Tests, including tests/glass-only.sh: no solid or non-glass mode may return.
 	for t in tests/*.sh; do bash "$t"; done
 
 	# README: no em dash.
 	! grep -n '—' README.md || fail "README.md has an em dash"
 
-	# Leaks: home paths, emails other than the GitHub noreply, IP addresses, private words.
+	# Leaks (history = what a push publishes: HEAD and tags, not local tool refs): home paths, emails other than the GitHub noreply, IP addresses, private words.
 	git ls-files -z | xargs -0 grep -nIE '/(home|Users)/[a-z]' && fail "home path in tree"
 	git ls-files -z | xargs -0 grep -nIoE '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}' | grep -v 'users\.noreply\.github\.com' && fail "email in tree"
 	git ls-files -z | xargs -0 grep -nIE '\b([0-9]{1,3}\.){3}[0-9]{1,3}\b' && fail "IP address in tree"
-	git log --all --format='%an %ae %cn %ce' | sort -u | grep -v 'users\.noreply\.github\.com' && fail "author email in history"
+	git log HEAD --tags --format='%an %ae %cn %ce' | sort -u | grep -v 'users\.noreply\.github\.com' && fail "author email in history"
 	patterns=${AMETRINE_LEAK_PATTERNS:-$HOME/.config/ametrine/leak-patterns}
 	if [ -f "$patterns" ]; then
 		n=$(grep -cv '^\s*$' "$patterns")
 		re=$(grep -v '^\s*$' "$patterns" | paste -sd'|')
 		git ls-files -z | xargs -0 grep -nIiwE "$re" && fail "private word in tree"
-		git log --all --format='%H %an %cn %s %b' | grep -iwE "$re" && fail "private word in history"
-		git log --all -p | grep -iwE "$re" >/dev/null && fail "private word in a past diff"
+		git log HEAD --tags --format='%H %an %cn %s %b' | grep -iwE "$re" && fail "private word in history"
+		git log HEAD --tags -p | grep -iwE "$re" >/dev/null && fail "private word in a past diff"
 		echo "ok leaks: no home paths, emails, IPs, or any of $n private words in tree, messages or diffs"
 	else
 		echo "ok leaks: no home paths, emails or IPs (no private word list at $patterns)"

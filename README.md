@@ -1,35 +1,41 @@
 # Ametrine
 
-A dark glass theme for Obsidian. Violet by default, or any tint you pick.
+A glass theme for Obsidian. The desktop shows through one pane of smoked violet glass; the tint follows any colour.
 
-![Before and after](docs/04-before-vs-after.png)
+![Ametrine over a dark desktop, translucency on](docs/08-glass-dark.png)
 
-It started from [Apex](https://github.com/clearlysid/apex), which I used for a long time. I liked how Apex looked: deep plum glass, the desktop glowing through the window. But it sets the whole note in a monospace font, puts muted purple links on purple, and was made before Bases and the newer Properties panel existed. It also leans entirely on macOS window translucency, so on Linux or Windows it renders flat grey.
+Ametrine has one mode: glass. Enable it under Settings, Appearance, Translucency (macOS). Linux and Windows have no window translucency, so there the same tokens render as one deep violet plane.
 
-Ametrine keeps the atmosphere and fixes the reading.
+## Mechanism
 
-## What changed from Apex
+- **Window.** `.app-container` is the only fill. Sidebars, tab bar, view header, note, Properties, graph, Bases and status bar are transparent above it.
+- **Glass curve.** Fill lightness falls from 8% to 5.6% and alpha rises from 0.55 to 0.91 across the opacity slider. Over the flat grey (36, 36, 36) that macOS vibrancy shows behind the window, the fill composites to (24, 22, 33) at 0, (20, 17, 29) at the 0.35 default and (13, 10, 23) at 0.8. The window stays dark glass at every setting and never turns opaque.
+- **Light.** One violet radial glow at the top-left corner, `hsl(hue 70% 38% / 0.12)`, and a 1px top rim near `rgb(215 200 255 / 0.08)`.
+- **No blur while translucent.** On macOS, one `backdrop-filter` in a transparent Electron window stops Chromium clearing redrawn areas, so stale pixels accumulate: ghosted text, pointer trails, a closed graph behind a note. Measured residual after removing a white block: 158.8 grey levels with the filter, 5.6 without. Menus, the command palette and modals use fills of alpha 0.94 and 0.97 instead.
+- **Tint.** Every surface, hover, hairline, tag and selection is built from `--am-hue` and `--am-k`. A grey tint gives neutral glass with no violet left.
 
-- **Text.** Notes use the system sans (SF Pro on a Mac, Inter or Segoe elsewhere) with tighter headings and a 740 pixel line. Monospace is for code and property names only.
-- **Contrast.** Links are a light ice blue with an underline, so they read without relying on colour. Callouts, tags, tasks and code use a palette built on Okabe-Ito colours, each one with its icon or shape.
-- **One plane.** Sidebars, tab bar, headers, Properties and the note all sit on the same surface, with no boxes or panels of a different shade. A single hairline marks where the sidebars end.
-- **Real see-through glass.** Turn on translucency in Obsidian's Appearance settings (macOS) and your desktop shows through the whole window under one pane of dark smoked violet glass with a thin light rim along the top. Drag the opacity from the clearest setting, which still reads as dark glass, to solid obsidian violet. While the window is translucent the theme uses no blur filters at all, because on macOS a single blurred element in a see-through window makes old pixels pile up on screen (ghosted text, trails, a closed graph still showing behind your note). Without translucency (Linux, Windows, or Solid surfaces), the window is one flat deep violet.
-- **Newer Obsidian.** Properties, Bases, the command palette, the graph view and the phone layout are each styled.
-- **Light mode.** A cool pearl version is included. The dark mode gets the attention.
+## Reading
+
+- Body text in the system sans (SF Pro, Inter, Segoe), 740px line, 1.62 line height. Monospace only for code and property names.
+- Dark text at 95%, 81% and 66% lightness, with a `0 1px 2px` black 0.22 text-shadow over the translucent workspace.
+- Links in ice blue with an underline, so they do not depend on colour. Callouts, tags, tasks and code use Okabe-Ito colours, each paired with an icon or shape.
+- Properties, Bases, the command palette, the graph view and the phone layout are each styled.
+- A light pearl glass is included.
 
 ## Screens
 
 | | |
 |---|---|
-| ![Translucent](docs/08-glass-dark.png) | ![Note without translucency](docs/01-note-dark.png) |
-| ![Graph view](docs/02-graph-dark.png) | ![Bases table](docs/05-bases-dark.png) |
-| ![Command palette](docs/06-palette-dark.png) | |
+| ![Graph view, translucent](docs/02-graph-dark.png) | ![Bases table, translucent](docs/05-bases-dark.png) |
+| ![Command palette, translucent](docs/06-palette-dark.png) | ![Apex and Ametrine, same note](docs/04-before-vs-after.png) |
+
+The last still compares the same note in [Apex](https://github.com/clearlysid/apex), the theme Ametrine derives from: Apex sets body text in monospace and links in muted violet on violet.
 
 ## Install
 
-In Obsidian, open Settings, Appearance, Themes, select Manage and search for Ametrine.
+Settings, Appearance, Themes, Manage, search for Ametrine. Then turn on Translucency in the same Appearance tab.
 
-By hand: download `manifest.json` and `theme.css` from the [latest release](https://github.com/abhaymettu/obsidian-ametrine/releases/latest) into `<your vault>/.obsidian/themes/Ametrine/`, then pick it under Settings, Appearance, Themes.
+By hand: download `manifest.json` and `theme.css` from the [latest release](https://github.com/abhaymettu/obsidian-ametrine/releases/latest) into `<vault>/.obsidian/themes/Ametrine/`.
 
 From a clone, the script validates both files first:
 
@@ -37,25 +43,24 @@ From a clone, the script validates both files first:
 ./install.sh --vault ~/path/to/vault --activate
 ```
 
-`--check` reports what each vault has without changing anything. To install into several vaults at once, including over ssh, list them one per line in `~/.config/ametrine/targets` (`/local/path` or `host:path`).
+`--check` reports each vault's state and changes nothing. Several vaults, including over ssh, go one per line in `~/.config/ametrine/targets` (`/local/path` or `host:path`).
 
 ## Style Settings
 
-With the [Style Settings](https://github.com/mgmeyers/obsidian-style-settings) plugin, these appear under Ametrine:
+With the [Style Settings](https://github.com/mgmeyers/obsidian-style-settings) plugin:
 
 | Setting | Options |
 |---|---|
-| Glass preset | Ametrine Violet (default, follows your tint), Clear Glass, Midnight Blue, Obsidian Smoke, Amethyst, Emerald Dusk |
-| Glass tint | Any colour. Hovers, tags and selection follow it. A grey gives neutral glass |
-| Glass opacity | From the clearest dark glass (0) to solid (1), 0.35 default. Needs translucency on |
-| Accent | Ice blue (default), Soft lilac, Warm amber, your Obsidian accent colour |
-| Solid surfaces | Turns off blur and transparency |
-| Glass blur | 0 to 48 px, for menus and popups when translucency is off |
+| Glass preset | Ametrine Violet (default, follows the tint), Clear Glass, Midnight Blue, Obsidian Smoke, Amethyst, Emerald Dusk |
+| Glass tint | Any colour. Hovers, tags and selection follow it |
+| Glass opacity | 0 (clearest) to 0.8 (darkest), 0.35 default |
+| Accent | Ice blue (default), Soft lilac, Warm amber, the Obsidian accent colour |
+| Glass blur | 0 to 48px, for menus and popups on systems without window translucency |
 | Text font | Sans, Serif, Editorial (serif headings) |
-| Line width | 560 to 1000 px (740 default) |
+| Line width | 560 to 1000px, 740 default |
 | Line height | 1.4 to 1.9 |
 
-The theme also follows the system settings for reduced motion, reduced transparency and increased contrast.
+The theme follows the system settings for reduced motion, reduced transparency and increased contrast.
 
 ## License
 
