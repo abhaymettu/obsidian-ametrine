@@ -1,0 +1,9 @@
+{
+  "name": "ametrine-theme-scan",
+  "private": true,
+  "description": "Obsidian community theme review scan: browser-feature check for theme.css",
+  "devDependencies": {
+    "stylelint": "16.26.1",
+    "stylelint-no-unsupported-browser-features": "8.1.2"
+  }
+}

@@ -1,0 +1,3 @@
+/* Negative control: tests/theme-scan.sh requires warnings here. Never scanned as the theme. */
+a { text-decoration-color: red; }
+mark { box-decoration-break: clone; }
