@@ -1840,8 +1840,8 @@ input[type="range"]:focus-visible {
 
 @media (prefers-contrast: more) {
   .theme-dark {
-    --am-text-muted: hsl(var(--am-hue) calc(12% * var(--am-k)) 80%);
-    --am-text-faint: hsl(var(--am-hue) calc(9% * var(--am-k)) 68%);
+    --am-text-muted: hsl(var(--am-hue) calc(12% * var(--am-k)) 87%);
+    --am-text-faint: hsl(var(--am-hue) calc(9% * var(--am-k)) 74%);
     --am-hairline: hsl(var(--am-hue) calc(30% * var(--am-k)) 85% / 0.22);
     --am-glass-fill: var(--am-raised);
     --am-glass-fill-strong: var(--am-raised);

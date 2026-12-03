@@ -19,3 +19,4 @@ jobs:
       - run: bash tests/surfaces.sh
       - run: bash tests/glass-only.sh
       - run: bash tests/targets.sh
+      - run: bash tests/contrast.sh
