@@ -16,3 +16,6 @@ jobs:
         with:
           node-version: 22
       - run: bash tests/theme-scan.sh
+      - run: bash tests/surfaces.sh
+      - run: bash tests/glass-only.sh
+      - run: bash tests/targets.sh
