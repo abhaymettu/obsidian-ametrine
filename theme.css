@@ -823,7 +823,8 @@ body.css-settings-manager.am-preset-ocean, body.am-preset-ocean { --am-tint-h: 1
    every pane, header and sidebar above it clear. Light mode keeps a soft
    glow and a sheet for the note. */
 body:not(.is-translucent) .app-container,
-body:not(.is-translucent).is-mobile .app-container {
+body:not(.is-translucent).is-mobile .app-container,
+body.is-translucent.is-fullscreen .app-container {
   background-color: var(--am-canvas);
 }
 body.theme-light:not(.is-translucent) .app-container {
@@ -951,7 +952,7 @@ body.theme-light:not(.is-mobile) .workspace-split.mod-root .workspace-tab-contai
 body.theme-light:not(.is-mobile) .workspace-split.mod-root .workspace-tabs:not(.mod-top-left-space) .workspace-tab-container {
   margin-inline-start: 6px;
 }
-body.theme-light .workspace-split.mod-root .view-header {
+body.theme-light:not(.is-translucent) .workspace-split.mod-root .view-header {
   background-color: var(--am-base);
 }
 .workspace-split.mod-root .view-header {
@@ -1741,8 +1742,8 @@ button.mod-cta:hover {
 }
 button:focus-visible,
 .clickable-icon:focus-visible {
-  outline: 2px solid var(--am-accent);
-  outline-offset: 1px;
+  outline: none;
+  box-shadow: var(--am-focus-ring);
 }
 
 /* 13. Settings --------------------------------------------------------- */
@@ -1772,8 +1773,8 @@ button:focus-visible,
   color: var(--am-accent);
 }
 .vertical-tab-nav-item:focus-visible {
-  outline: 2px solid var(--am-accent);
-  outline-offset: -2px;
+  outline: none;
+  box-shadow: var(--am-focus-ring);
 }
 .vertical-tab-content-container,
 .vertical-tab-content {
@@ -1812,10 +1813,18 @@ button:focus-visible,
   box-shadow: var(--am-focus-ring);
 }
 
+/* Text fields */
+.vertical-tab-content input[type="text"]:focus-visible,
+.vertical-tab-content input[type="search"]:focus-visible,
+.vertical-tab-content input[type="number"]:focus-visible,
+.vertical-tab-content textarea:focus-visible {
+  box-shadow: var(--am-focus-ring);
+}
+
 /* Sliders and dropdowns */
 input[type="range"]:focus-visible {
-  outline: 2px solid var(--am-accent);
-  outline-offset: 4px;
+  outline: none;
+  box-shadow: var(--am-focus-ring);
 }
 .dropdown {
   background-color: var(--interactive-normal);

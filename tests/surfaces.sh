@@ -30,9 +30,15 @@ for name, (txt, sels) in need.items():
     for s in sels:
         if not has(txt, s): fails.append(f'{name}: no rule for {s}')
 # Focus rings on keyboard-reachable controls in both sections
+def ring(txt, sel):
+    return any(sel in [s.strip() for s in r[0].split(',')] and 'var(--am-focus-ring)' in r[1] for r in rules(txt))
 for s in ['.vertical-tab-nav-item:focus-visible', '.checkbox-container:focus-visible', '.dropdown:focus-visible',
-          'input[type="range"]:focus-visible', '.community-item:focus-visible']:
-    if not has(settings, s): fails.append(f'Settings: no focus ring {s}')
+          'input[type="range"]:focus-visible', '.community-item:focus-visible',
+          '.vertical-tab-content input[type="text"]:focus-visible',
+          '.vertical-tab-content textarea:focus-visible']:
+    if not ring(settings, s): fails.append(f'Settings: no --am-focus-ring on {s}')
+for s in ['button:focus-visible', '.clickable-icon:focus-visible']:
+    if not ring(css, s): fails.append(f'no --am-focus-ring on {s}')
 for s in ['.search-result-file-title:focus-visible', '.search-input-container input:focus-visible']:
     if not has(search, s): fails.append(f'Search: no focus ring {s}')
 # A search match carries a shape cue (ring, underline or outline) and weight, not colour alone
