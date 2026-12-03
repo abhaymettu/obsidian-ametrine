@@ -90,9 +90,8 @@ PY
 if [ ${#targets[@]} -eq 0 ]; then
   if [ -f "$targets_file" ]; then
     while IFS= read -r line || [ -n "$line" ]; do
-      line="${line%%#*}"
       line="${line#"${line%%[![:space:]]*}"}"; line="${line%"${line##*[![:space:]]}"}"
-      [ -n "$line" ] && targets+=("$line")
+      [ -n "$line" ] && [ "${line:0:1}" != "#" ] && targets+=("$line")
     done < "$targets_file"
   fi
 fi
