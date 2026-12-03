@@ -116,3 +116,8 @@ for f in manifest.json theme.css; do
 	[ "$got" = "$want" ] || fail "$url sha $got, want $want"
 	echo "200 sha ok $url"
 done
+
+# Ask community.obsidian.md to pick up the release now; a no-op where the tool is not installed.
+if command -v obsidian-community-rescan >/dev/null; then
+	obsidian-community-rescan ametrine || echo "WARN: community.obsidian.md rescan skipped" >&2
+fi
