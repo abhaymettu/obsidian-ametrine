@@ -69,4 +69,4 @@ cssclasses:
 
 ## License
 
-MIT. Derived from [Apex](https://github.com/clearlysid/apex).
+MIT.
