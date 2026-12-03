@@ -900,6 +900,7 @@ body.is-translucent .workspace {
   /* Obsidian resolves these on body, so the focused view header would keep an opaque fill */
   --file-header-background: transparent;
   --file-header-background-focused: transparent;
+  --canvas-background: transparent;
 }
 body.theme-dark .workspace :is(.workspace-split, .workspace-tabs, .workspace-tab-container, .workspace-leaf, .workspace-leaf-content, .workspace-tab-header-container, .view-header, .view-content, .markdown-source-view, .markdown-preview-view, .markdown-reading-view, .cm-editor, .cm-scroller, .cm-gutters, .metadata-container),
 body.is-translucent .workspace :is(.workspace-leaf-content, .view-header, .view-content, .markdown-source-view, .markdown-preview-view, .cm-editor, .cm-scroller, .metadata-container) {
@@ -1536,6 +1537,7 @@ a.tag {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  margin: 0;
   padding: 12px 14px;
   border-radius: var(--radius-l);
   background-color: var(--am-glass-fill);

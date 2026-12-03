@@ -49,7 +49,7 @@ PY
 	python3 - <<'PY' || fail "png"
 import glob, struct
 ok = {"IHDR", "PLTE", "tRNS", "iCCP", "IDAT", "IEND"}
-for f in ["screenshot.png"] + sorted(glob.glob("docs/*.png")):
+for f in ["screenshot.png"] + sorted(glob.glob("docs/**/*.png", recursive=True)):
     d = open(f, "rb").read()
     assert d[:8] == b"\x89PNG\r\n\x1a\n", f"{f}: not a PNG"
     i, seen = 8, []
@@ -60,7 +60,7 @@ for f in ["screenshot.png"] + sorted(glob.glob("docs/*.png")):
     if f == "screenshot.png":
         w, h = struct.unpack(">II", d[16:24])
         assert w >= 1200 and h >= 675, f"screenshot.png is {w}x{h}, want at least 1200x675"
-print(f"ok png: screenshot {w}x{h}, {len(glob.glob('docs/*.png')) + 1} files with no metadata chunks")
+print(f"ok png: screenshot {w}x{h}, {len(glob.glob('docs/**/*.png', recursive=True)) + 1} files with no metadata chunks")
 PY
 
 	# Tests, including tests/glass-only.sh: no solid or non-glass mode may return.
