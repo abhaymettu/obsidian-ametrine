@@ -16,9 +16,11 @@
   10. Tables and Bases
   11. Graph view
   12. Floating glass: modals, palette, menus, popovers, notices
-  13. Plugin support: Style Settings, Calendar
-  14. Mobile and tablet
-  15. Accessibility
+  13. Settings: nav, rows, toggles, sliders, dropdowns, plugin cards, hotkeys
+  14. Search: search pane, matches, embedded queries, find and replace
+  15. Plugin support: Style Settings, Calendar
+  16. Mobile and tablet
+  17. Accessibility
 */
 
 /* 1. Style Settings ------------------------------------------------------ */
@@ -434,6 +436,13 @@ body {
 
   --toggle-thumb-color: #ffffff;
   --slider-track-background: var(--am-raised-3);
+  --slider-thumb-border-color: var(--am-hairline-strong);
+  --slider-thumb-shadow: var(--am-thumb-shadow);
+  --slider-thumb-shadow-hover: var(--am-thumb-shadow);
+  --slider-thumb-shadow-active: var(--am-thumb-shadow);
+  --setting-items-border-width: 1px;
+  /* Keyboard focus: a 1px accent edge inside a soft accent halo */
+  --am-focus-ring: 0 0 0 1px var(--am-accent), 0 0 0 4px color-mix(in srgb, var(--am-accent) 26%, transparent);
 
   --callout-radius: var(--radius-m);
   --callout-border-width: 0px;
@@ -472,6 +481,26 @@ body {
   /* Tabular figures wherever numbers line up */
   font-feature-settings: "cv11", "ss01";
   -webkit-font-smoothing: antialiased;
+}
+
+/* Obsidian sets these again on .theme-dark, which outranks body, so the
+   accent, controls and fields would fall back to its stock purple and grey. */
+.theme-dark,
+.theme-light {
+  --text-accent: var(--am-accent);
+  --text-accent-hover: var(--am-accent-strong);
+  --text-selection: var(--am-selection);
+  --interactive-normal: var(--am-raised-2);
+  --interactive-hover: var(--am-raised-3);
+  --interactive-accent: var(--am-accent);
+  --interactive-accent-hover: var(--am-accent-strong);
+  --color-accent: var(--am-accent);
+  --color-accent-1: var(--am-accent-strong);
+  --color-accent-2: var(--am-accent-strong);
+  --background-modifier-form-field: var(--am-field);
+  --background-secondary-alt: var(--am-raised);
+  --input-shadow: inset 0 0 0 1px var(--am-hairline-strong);
+  --input-shadow-hover: inset 0 0 0 1px var(--am-hairline-strong);
 }
 
 /* 3. Dark palette -------------------------------------------------------- */
@@ -530,6 +559,10 @@ body {
 
   --am-selection: hsl(var(--am-hue) calc(80% * var(--am-k)) 66% / 0.3);
   --am-highlight: hsl(44 95% 62% / 0.26);
+  --am-match-bg: hsl(44 95% 62% / 0.3);
+  --am-match-ring: hsl(44 95% 66% / 0.75);
+  --am-thumb-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.3), 0 1px 3px rgb(0 0 0 / 0.45);
+  --am-toggle-off: var(--am-raised-3);
 
   --am-tag-bg: hsl(var(--am-hue) calc(45% * var(--am-k)) 70% / 0.12);
   --am-tag-bg-hover: hsl(var(--am-hue) calc(45% * var(--am-k)) 70% / 0.2);
@@ -619,6 +652,10 @@ body {
 
   --am-selection: hsl(var(--am-hue) calc(85% * var(--am-k)) 62% / 0.24);
   --am-highlight: hsl(45 100% 55% / 0.38);
+  --am-match-bg: hsl(45 100% 55% / 0.42);
+  --am-match-ring: hsl(38 95% 30% / 0.6);
+  --am-thumb-shadow: 0 0 0 0.5px hsl(var(--am-hue) calc(30% * var(--am-k)) 20% / 0.18), 0 1px 3px hsl(var(--am-hue) calc(30% * var(--am-k)) 20% / 0.22);
+  --am-toggle-off: hsl(var(--am-hue) var(--am-sat) 80%);
 
   --am-tag-bg: hsl(var(--am-hue) calc(60% * var(--am-k)) 55% / 0.1);
   --am-tag-bg-hover: hsl(var(--am-hue) calc(60% * var(--am-k)) 55% / 0.16);
@@ -1466,28 +1503,6 @@ kbd,
   box-shadow: var(--am-glass-shadow);
   font-weight: 500;
 }
-.document-search-container {
-  background-color: var(--am-glass-fill);
-  border-bottom: 1px solid var(--am-hairline);
-}
-
-/* Settings */
-.vertical-tab-header {
-  background-color: var(--am-side);
-}
-.vertical-tab-nav-item {
-  border-radius: var(--am-radius-control);
-}
-.vertical-tab-nav-item.is-active {
-  background-color: var(--am-nav-active);
-  color: var(--am-text-strong);
-  box-shadow: var(--am-rim);
-}
-.vertical-tab-content-container,
-.vertical-tab-content {
-  background-color: transparent;
-}
-
 /* Buttons and fields */
 button,
 .dropdown,
@@ -1517,7 +1532,193 @@ button:focus-visible,
   outline-offset: 1px;
 }
 
-/* 13. Plugins ---------------------------------------------------------- */
+/* 13. Settings --------------------------------------------------------- */
+/* One glass sheet: a quiet nav, grouped rows on a recessed slab, controls in the accent. */
+.vertical-tab-header {
+  background-color: var(--am-side);
+}
+.vertical-tab-header-group-title {
+  color: var(--am-text-faint);
+  letter-spacing: 0.01em;
+}
+.vertical-tab-nav-item {
+  border-radius: var(--am-radius-control);
+  transition: background-color var(--am-fast) ease-out, color var(--am-fast) ease-out;
+}
+.vertical-tab-nav-item:hover:not(.is-active) {
+  background-color: var(--am-hover);
+  color: var(--am-text);
+}
+.vertical-tab-nav-item.is-active {
+  background-color: var(--am-nav-active);
+  color: var(--am-text-strong);
+  box-shadow: var(--am-rim);
+}
+/* The active page also carries an accent icon, so it never rests on the fill alone */
+.vertical-tab-nav-item.is-active .vertical-tab-nav-item-icon {
+  color: var(--am-accent);
+}
+.vertical-tab-nav-item:focus-visible {
+  outline: 2px solid var(--am-accent);
+  outline-offset: -2px;
+}
+.vertical-tab-content-container,
+.vertical-tab-content {
+  background-color: transparent;
+}
+.setting-item-name {
+  font-weight: 500;
+  color: var(--am-text);
+}
+.setting-item-description {
+  color: var(--am-text-muted);
+  line-height: 1.45;
+  padding-top: 2px;
+}
+.setting-item-heading .setting-item-name {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--am-text-strong);
+}
+
+/* Toggles: the track flips from a dark recess to the accent, the thumb carries a shadow */
+.checkbox-container {
+  background-color: var(--am-toggle-off);
+  box-shadow: inset 0 0 0 1px var(--am-hairline-strong);
+  transition: background-color var(--am-mid) var(--am-ease), box-shadow var(--am-fast) ease-out;
+}
+.checkbox-container.is-enabled {
+  background-color: var(--am-accent);
+  box-shadow: none;
+}
+.checkbox-container::after {
+  box-shadow: var(--am-thumb-shadow);
+}
+.checkbox-container:focus-visible {
+  outline: none;
+  box-shadow: var(--am-focus-ring);
+}
+
+/* Sliders and dropdowns */
+input[type="range"]:focus-visible {
+  outline: 2px solid var(--am-accent);
+  outline-offset: 4px;
+}
+.dropdown {
+  background-color: var(--interactive-normal);
+}
+.dropdown:hover {
+  background-color: var(--interactive-hover);
+}
+.dropdown:focus-visible {
+  box-shadow: var(--am-focus-ring);
+}
+
+/* Community plugin and theme cards */
+.community-item {
+  background-color: var(--am-recess);
+  border-color: var(--am-hairline);
+  transition: background-color var(--am-fast) ease-out, border-color var(--am-fast) ease-out;
+}
+.community-item:hover {
+  background-color: var(--am-hover);
+  border-color: var(--am-hairline-strong);
+}
+.community-item.is-selected,
+.community-item.is-selected:hover {
+  background-color: var(--am-nav-active);
+  border-color: var(--am-hairline-accent);
+}
+.community-item:focus-visible {
+  box-shadow: var(--am-focus-ring);
+}
+.installed-plugins-container .setting-item-name {
+  font-weight: 600;
+}
+
+/* Hotkeys: an unassigned slot is a dashed outline, not a key */
+.setting-command-hotkeys .setting-hotkey.mod-empty {
+  background-color: transparent;
+  border-style: dashed;
+  border-bottom-width: 1px;
+  color: var(--am-text-faint);
+  font-family: var(--am-sans);
+}
+
+/* 14. Search ----------------------------------------------------------- */
+/* Matches are marked by a ring and weight as well as the fill, so they read without colour. */
+.search-input-container input:focus-visible,
+.document-search-input:focus-visible,
+.document-replace-input:focus-visible {
+  box-shadow: var(--am-focus-ring);
+}
+.search-input-clear-button {
+  color: var(--am-text-faint);
+}
+.search-input-clear-button:hover {
+  color: var(--am-text-muted);
+}
+.search-results-info {
+  color: var(--am-text-faint);
+  border-bottom-color: var(--am-hairline);
+  font-variant-numeric: tabular-nums;
+}
+.search-result-file-title {
+  border-radius: var(--radius-s);
+  font-weight: 500;
+}
+.search-result-file-title:focus-visible {
+  outline: 2px solid var(--am-accent);
+  outline-offset: -2px;
+}
+.search-result-file-matches {
+  background-color: var(--am-recess);
+  box-shadow: inset 0 0 0 1px var(--am-hairline);
+  border-radius: var(--radius-m);
+}
+.search-result-file-match {
+  border-bottom-color: var(--am-hairline);
+  transition: background-color var(--am-fast) ease-out;
+}
+.search-result-file-match:hover {
+  background-color: var(--am-hover);
+  color: var(--am-text);
+}
+.search-result-file-matched-text,
+.markdown-source-view.mod-cm6 .cm-searchMatch {
+  color: var(--am-text-strong);
+  background-color: var(--am-match-bg);
+  box-shadow: 0 0 0 1px var(--am-match-ring);
+  border-radius: 3px;
+  padding-inline: 2px;
+  font-weight: 600;
+}
+/* The current find match gets a heavier accent ring */
+.markdown-source-view.mod-cm6 .cm-searchMatch.cm-searchMatch-selected {
+  box-shadow: 0 0 0 2px var(--am-accent);
+}
+
+/* Embedded query: one recessed slab, rows divided by hairlines inside it */
+.internal-query .internal-query-header-title {
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+.internal-query .search-result-container {
+  background-color: var(--am-recess);
+  border-color: var(--am-hairline);
+  border-radius: var(--radius-l);
+}
+.internal-query .search-result-file-matches {
+  background-color: transparent;
+}
+
+/* In-file find and replace: docked under the view header */
+.document-search-container {
+  background-color: var(--am-glass-fill);
+  border-bottom: 1px solid var(--am-hairline);
+}
+
+/* 15. Plugins ---------------------------------------------------------- */
 
 /* Calendar: clear on the plane, today in the accent with weight and an
    underline, the open day as a quiet ring rather than a solid block */
@@ -1562,7 +1763,7 @@ button:focus-visible,
   font-variant-numeric: tabular-nums;
 }
 
-/* 14. Mobile and tablet ------------------------------------------------ */
+/* 16. Mobile and tablet ------------------------------------------------ */
 
 .is-mobile {
   --nav-item-size: 15px;
@@ -1623,7 +1824,7 @@ button:focus-visible,
   border-top: none;
 }
 
-/* 15. Accessibility ---------------------------------------------------- */
+/* 17. Accessibility ---------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
   body {
