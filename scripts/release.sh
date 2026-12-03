@@ -77,7 +77,7 @@ PY
 	patterns=${AMETRINE_LEAK_PATTERNS:-$HOME/.config/ametrine/leak-patterns}
 	if [ -f "$patterns" ]; then
 		n=$(grep -cv '^\s*$' "$patterns")
-		re=$(grep -v '^\s*$' "$patterns" | paste -sd'|')
+		re=$(grep -v '^\s*$' "$patterns" | paste -sd'|' -)
 		git ls-files -z | xargs -0 grep -nIiwE "$re" && fail "private word in tree"
 		git log HEAD --tags --format='%H %an %cn %s %b' | grep -iwE "$re" && fail "private word in history"
 		git log HEAD --tags -p | grep -iwE "$re" >/dev/null && fail "private word in a past diff"

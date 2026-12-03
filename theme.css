@@ -53,6 +53,10 @@ settings:
         value: am-preset-amethyst
       - label: Emerald Dusk
         value: am-preset-emerald
+      - label: Ember
+        value: am-preset-ember
+      - label: Deep Ocean
+        value: am-preset-ocean
   - id: am-tint
     title: Glass tint
     description: Any colour. Surfaces, hovers, tags and selection all follow it. A grey gives neutral glass. Used when the preset is Ametrine Violet
@@ -461,12 +465,24 @@ body {
   --bases-table-cell-background-selected: var(--am-selection);
   --bases-table-container-border-radius: var(--radius-l);
   --bases-table-container-border-width: 1px;
-  --bases-cards-background: var(--am-raised);
+  --bases-cards-background: var(--am-glass-fill);
+  --bases-cards-cover-background: var(--am-recess);
+  --bases-cards-shadow: var(--am-rim), 0 0 0 1px var(--am-hairline);
+  --bases-cards-shadow-hover: var(--am-rim), 0 0 0 1px var(--am-hairline-accent);
   --bases-cards-radius: var(--radius-l);
   --bases-embed-border-color: var(--am-hairline);
   --bases-embed-border-radius: var(--radius-l);
 
   --graph-controls-width: 232px;
+
+  /* Canvas colour groups 1 to 6 read the Okabe-Ito harmonised semantics,
+     so red and green cards never rest on a red-green difference */
+  --canvas-color-1: rgb(var(--am-vermilion));
+  --canvas-color-2: rgb(var(--am-amber));
+  --canvas-color-3: rgb(var(--am-yellow));
+  --canvas-color-4: rgb(var(--am-mint));
+  --canvas-color-5: rgb(var(--am-ice));
+  --canvas-color-6: rgb(var(--am-lilac));
 
   --embed-background: var(--am-recess);
   --embed-border-start: 2px solid var(--am-hairline-accent);
@@ -596,6 +612,9 @@ body {
   --am-vermilion: 242, 116, 87;
   --am-lilac: 195, 180, 255;
   --am-slate: 168, 162, 186;
+  --am-yellow: 232, 220, 110;
+  /* Glyph ink on a semantic fill: the dark fills are light, so the ink is near black */
+  --am-on-semantic: hsl(var(--am-hue) calc(40% * var(--am-k)) 9%);
 
   --text-error: rgb(var(--am-vermilion));
   --text-warning: rgb(var(--am-amber));
@@ -686,6 +705,8 @@ body {
   --am-vermilion: 192, 62, 36;
   --am-lilac: 94, 71, 199;
   --am-slate: 96, 90, 112;
+  --am-yellow: 122, 108, 0;
+  --am-on-semantic: #ffffff;
 
   --text-error: rgb(var(--am-vermilion));
   --text-warning: rgb(var(--am-amber));
@@ -793,6 +814,8 @@ body.css-settings-manager.am-preset-midnight, body.am-preset-midnight { --am-tin
 body.css-settings-manager.am-preset-smoke, body.am-preset-smoke { --am-tint-h: 250; --am-tint-s: 0; }
 body.css-settings-manager.am-preset-amethyst, body.am-preset-amethyst { --am-tint-h: 282; --am-tint-s: 0.74; }
 body.css-settings-manager.am-preset-emerald, body.am-preset-emerald { --am-tint-h: 158; --am-tint-s: 0.55; }
+body.css-settings-manager.am-preset-ember, body.am-preset-ember { --am-tint-h: 24; --am-tint-s: 0.58; }
+body.css-settings-manager.am-preset-ocean, body.am-preset-ocean { --am-tint-h: 192; --am-tint-s: 0.66; }
 
 /* 6. Workspace ----------------------------------------------------------- */
 
@@ -1133,6 +1156,136 @@ input[type="checkbox"]:active {
   transform: scale(0.94);
 }
 
+/* Alternate checkboxes. Each state is a glyph shape on an Okabe-Ito fill, so
+   none rests on colour: [/] half fill, [-] dash, [>] arrow, [<] calendar,
+   [?] question mark, [!] bang, [*] star, [i] info. Only [x] and [-] strike the text. */
+input[data-task="/"]:checked,
+li[data-task="/"] > input:checked,
+li[data-task="/"] > p > input:checked {
+  background-color: transparent;
+  background-image: linear-gradient(90deg, var(--am-accent) 50%, transparent 50%);
+  border-color: var(--am-accent);
+}
+input[data-task="/"]:checked::after,
+li[data-task="/"] > input:checked::after,
+li[data-task="/"] > p > input:checked::after {
+  display: none;
+}
+/* [-] Cancelled */
+input[data-task="-"]:checked,
+li[data-task="-"] > input:checked,
+li[data-task="-"] > p > input:checked {
+  --checkbox-color: rgb(var(--am-slate));
+  --checkbox-color-hover: rgb(var(--am-slate));
+  --checkbox-marker-color: var(--am-on-semantic);
+}
+input[data-task="-"]:checked::after,
+li[data-task="-"] > input:checked::after,
+li[data-task="-"] > p > input:checked::after {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h8'/%3E%3C/svg%3E");
+  -webkit-mask-size: 78%;
+  -webkit-mask-position: 50% 50%;
+}
+/* [>] Forwarded */
+input[data-task=">"]:checked,
+li[data-task=">"] > input:checked,
+li[data-task=">"] > p > input:checked {
+  --checkbox-color: rgb(var(--am-slate));
+  --checkbox-color-hover: rgb(var(--am-slate));
+  --checkbox-marker-color: var(--am-on-semantic);
+}
+input[data-task=">"]:checked::after,
+li[data-task=">"] > input:checked::after,
+li[data-task=">"] > p > input:checked::after {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8h8M8.5 4.5 12 8l-3.5 3.5'/%3E%3C/svg%3E");
+  -webkit-mask-size: 78%;
+  -webkit-mask-position: 50% 50%;
+}
+/* [<] Scheduled */
+input[data-task="<"]:checked,
+li[data-task="<"] > input:checked,
+li[data-task="<"] > p > input:checked {
+  --checkbox-color: rgb(var(--am-mint));
+  --checkbox-color-hover: rgb(var(--am-mint));
+  --checkbox-marker-color: var(--am-on-semantic);
+}
+input[data-task="<"]:checked::after,
+li[data-task="<"] > input:checked::after,
+li[data-task="<"] > p > input:checked::after {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2.75' y='3.75' width='10.5' height='9.5' rx='1.75'/%3E%3Cpath d='M2.75 7h10.5M5.5 2.25v3M10.5 2.25v3'/%3E%3C/svg%3E");
+  -webkit-mask-size: 78%;
+  -webkit-mask-position: 50% 50%;
+}
+/* [?] Question */
+input[data-task="?"]:checked,
+li[data-task="?"] > input:checked,
+li[data-task="?"] > p > input:checked {
+  --checkbox-color: rgb(var(--am-lilac));
+  --checkbox-color-hover: rgb(var(--am-lilac));
+  --checkbox-marker-color: var(--am-on-semantic);
+}
+input[data-task="?"]:checked::after,
+li[data-task="?"] > input:checked::after,
+li[data-task="?"] > p > input:checked::after {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.9 6.1a2.2 2.2 0 1 1 3 2.05c-.55.25-.9.7-.9 1.3v.35'/%3E%3Cpath d='M8 12.6v.01' stroke-width='2.6'/%3E%3C/svg%3E");
+  -webkit-mask-size: 78%;
+  -webkit-mask-position: 50% 50%;
+}
+/* [!] Important */
+input[data-task="!"]:checked,
+li[data-task="!"] > input:checked,
+li[data-task="!"] > p > input:checked {
+  --checkbox-color: rgb(var(--am-vermilion));
+  --checkbox-color-hover: rgb(var(--am-vermilion));
+  --checkbox-marker-color: var(--am-on-semantic);
+}
+input[data-task="!"]:checked::after,
+li[data-task="!"] > input:checked::after,
+li[data-task="!"] > p > input:checked::after {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 3.25v5.75'/%3E%3Cpath d='M8 12.6v.01' stroke-width='2.6'/%3E%3C/svg%3E");
+  -webkit-mask-size: 78%;
+  -webkit-mask-position: 50% 50%;
+}
+/* [*] Star */
+input[data-task="*"]:checked,
+li[data-task="*"] > input:checked,
+li[data-task="*"] > p > input:checked {
+  --checkbox-color: rgb(var(--am-amber));
+  --checkbox-color-hover: rgb(var(--am-amber));
+  --checkbox-marker-color: var(--am-on-semantic);
+}
+input[data-task="*"]:checked::after,
+li[data-task="*"] > input:checked::after,
+li[data-task="*"] > p > input:checked::after {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='black'%3E%3Cpath d='m8 1.9 1.85 3.85 4.2.55-3.07 2.92.78 4.17L8 11.37l-3.76 2.02.78-4.17L1.95 6.3l4.2-.55z'/%3E%3C/svg%3E");
+  -webkit-mask-size: 78%;
+  -webkit-mask-position: 50% 50%;
+}
+/* [i] Information */
+input[data-task="i"]:checked,
+li[data-task="i"] > input:checked,
+li[data-task="i"] > p > input:checked {
+  --checkbox-color: rgb(var(--am-ice));
+  --checkbox-color-hover: rgb(var(--am-ice));
+  --checkbox-marker-color: var(--am-on-semantic);
+}
+input[data-task="i"]:checked::after,
+li[data-task="i"] > input:checked::after,
+li[data-task="i"] > p > input:checked::after {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 7.25v5.25'/%3E%3Cpath d='M8 3.9v.01' stroke-width='2.6'/%3E%3C/svg%3E");
+  -webkit-mask-size: 78%;
+  -webkit-mask-position: 50% 50%;
+}
+ul > li.task-list-item[data-task="-"],
+.markdown-source-view.mod-cm6 .HyperMD-task-line[data-task="-"] {
+  text-decoration: var(--checklist-done-decoration);
+  color: var(--checklist-done-color);
+}
+ul > li.task-list-item[data-task=">"],
+.markdown-source-view.mod-cm6 .HyperMD-task-line[data-task=">"] {
+  color: var(--am-text-muted);
+}
+
 /* Lists */
 .markdown-rendered ul > li::marker {
   color: var(--list-marker-color);
@@ -1346,6 +1499,64 @@ a.tag {
 .hub table td {
   padding: 10px 14px;
   vertical-align: top;
+}
+
+/* Helper cssclasses, named as in Minimal so notes keep working after a switch.
+   wide: 1.4 times the line width. max: the full pane. table-max: tables fill the line. */
+.markdown-source-view.wide,
+.markdown-preview-view.wide {
+  --file-line-width: calc(var(--am-line-width) * 1.4);
+}
+.markdown-source-view.max,
+.markdown-preview-view.max {
+  --file-line-width: 100%;
+}
+.table-max .markdown-rendered table,
+.table-max .cm-table-widget table {
+  width: 100%;
+}
+
+/* cards: a Dataview table becomes a grid of glass tiles; the first cell is the title */
+.cards table.dataview {
+  width: 100%;
+  border: none;
+  box-shadow: none;
+  background: none;
+}
+.cards table.dataview thead {
+  display: none;
+}
+.cards table.dataview tbody {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 188px), 1fr));
+  gap: 12px;
+  padding-block: 6px;
+}
+.cards table.dataview tbody > tr {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: var(--radius-l);
+  background-color: var(--am-glass-fill);
+  box-shadow: var(--am-rim), 0 0 0 1px var(--am-hairline);
+  transition: box-shadow var(--am-fast) ease-out;
+}
+.cards table.dataview tbody > tr:hover {
+  background-color: var(--am-glass-fill);
+  box-shadow: var(--am-rim), 0 0 0 1px var(--am-hairline-accent);
+}
+.cards table.dataview tbody > tr > td {
+  padding: 0;
+  border: none;
+  font-size: var(--font-smaller);
+  color: var(--am-text-muted);
+}
+.cards table.dataview tbody > tr > td:first-child {
+  font-size: var(--font-text-size);
+  font-weight: 600;
+  color: var(--am-text-strong);
+  padding-bottom: 4px;
 }
 
 .bases-view,
@@ -1748,9 +1959,18 @@ input[type="range"]:focus-visible {
   background-color: var(--am-active);
 }
 
-/* Canvas cards stay readable over a clear pane */
-.theme-dark .canvas-node-container {
+/* Canvas cards are glass tiles over a clear pane; a coloured card keeps a faint
+   wash of its colour plus the coloured edge, and its label stays in the text colour */
+.canvas-node-container {
   background-color: var(--am-glass-fill);
+  box-shadow: var(--am-rim);
+}
+.canvas-node.is-themed .canvas-node-container {
+  background-color: color-mix(in srgb, var(--canvas-color) 9%, var(--am-glass-fill));
+}
+.canvas-group-label {
+  font-weight: 600;
+  letter-spacing: 0.01em;
 }
 
 /* Style Settings: quiet section headings */
