@@ -8,7 +8,7 @@ A smoked-glass theme for Obsidian. On macOS your desktop shows through the whole
 
 - **macOS Liquid Glass translucency.** Sidebars, tabs, headers and notes share one translucent surface. Turn on **Translucent window** under Settings -> Appearance.
 - **Smooth while translucent.** No blur filter runs on the translucent window, so text never ghosts and scrolling never lags.
-- **Any tint.** Eight glass presets or your own colour through Style Settings. Hovers, borders, tags and selection follow it.
+- **Eight glass atmospheres.** Ametrine Violet (Custom), Crystal Clear, Smoked Obsidian, Midnight Sapphire, Emerald Dusk, Espresso Amber, Rose Quartz, and Glacier Frost, with independent opacity and darkness sliders plus live preview inside Settings.
 - **Colour-blind safe.** Okabe-Ito accents on callouts, tags, tasks, graph and Canvas, and every state also carries a shape or an underline.
 - **Dark and light.** Smoked violet glass in dark mode, pearl glass in light mode.
 - **Alternate checkboxes.** `[/]` `[-]` `[>]` `[<]` `[?]` `[!]` `[*]` `[i]`, each with its own icon.
@@ -50,9 +50,10 @@ Install the [Style Settings](https://github.com/mgmeyers/obsidian-style-settings
 
 | Setting | Options |
 |---|---|
-| Glass preset | Ametrine Violet (default), Clear Glass, Midnight Blue, Obsidian Smoke, Amethyst, Emerald Dusk, Ember, Deep Ocean |
-| Glass tint | Any colour (surfaces, hovers, tags and selection follow it) |
-| Glass opacity | 0 (clearest) to 0.8 (darkest), default 0.35 |
+| Glass preset | Ametrine Violet (Custom), Crystal Clear, Smoked Obsidian, Midnight Sapphire, Emerald Dusk, Espresso Amber, Rose Quartz, Glacier Frost |
+| Glass opacity | 0 (crystal clear) to 0.8 (heavy frost), default 0.35 |
+| Glass darkness | 0 (luminous crystal) to 1 (dark smoked glass), default 0.45 |
+| Custom tint | Any colour (used with Ametrine Violet, driving surfaces, hovers, tags and selection) |
 | Accent | Ice blue (default), Soft lilac, Warm amber, or your Obsidian accent colour |
 | Text font | Sans, Serif, Editorial (serif headings) |
 | Line width | 560 to 1000 px (default 740 px) |

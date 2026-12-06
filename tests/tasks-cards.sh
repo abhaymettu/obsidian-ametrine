@@ -24,8 +24,8 @@ for s in ['.markdown-preview-view.wide', '.markdown-preview-view.max', '.table-m
 for n in range(1, 7):
     if not re.search(rf'--canvas-color-{n}:\s*rgb\(var\(--am-[a-z]+\)\)', css):
         fails.append(f'--canvas-color-{n} is not an --am-* token')
-for p in ['ember', 'ocean']:
-    if not re.search(rf'body\.am-preset-{p}\s*\{{[^}}]*--am-tint-h', css):
+for p in ['clear', 'obsidian', 'sapphire', 'emerald', 'amber', 'rose', 'glacier']:
+    if not re.search(rf'css-settings-manager\.am-preset-{p}\b[^{{}}]*\{{[^}}]*--am-tint-h', css):
         fails.append(f'no am-preset-{p} rule')
 if not re.search(r'--bases-cards-background:\s*var\(--am-glass-fill\)', css):
     fails.append('Bases cards are not on --am-glass-fill')

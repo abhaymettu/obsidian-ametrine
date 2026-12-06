@@ -1,7 +1,7 @@
 /*
   Ametrine
   A dark glass theme for Obsidian, violet by default, any tint you pick.
-  Version 1.1.4, MIT License.
+  Version 1.2.0, MIT License.
 
   Layout of this file
   1. Style Settings
@@ -36,42 +36,50 @@ settings:
     collapsed: false
   - id: am-preset
     title: Glass preset
-    description: A ready-made tint. Ametrine Violet follows the tint picker below, so pick it to use your own colour
+    description: Eight curated glass atmospheres. Pick Ametrine Violet (Custom) to use the Custom tint picker below
     type: class-select
     allowEmpty: false
     default: am-preset-ametrine
     options:
-      - label: Ametrine Violet
+      - label: Ametrine Violet (Custom)
         value: am-preset-ametrine
-      - label: Clear Glass
+      - label: Crystal Clear
         value: am-preset-clear
-      - label: Midnight Blue
-        value: am-preset-midnight
-      - label: Obsidian Smoke
-        value: am-preset-smoke
-      - label: Amethyst
-        value: am-preset-amethyst
+      - label: Smoked Obsidian
+        value: am-preset-obsidian
+      - label: Midnight Sapphire
+        value: am-preset-sapphire
       - label: Emerald Dusk
         value: am-preset-emerald
-      - label: Ember
-        value: am-preset-ember
-      - label: Deep Ocean
-        value: am-preset-ocean
-  - id: am-tint
-    title: Glass tint
-    description: Any colour. Surfaces, hovers, tags and selection all follow it. A grey gives neutral glass. Used when the preset is Ametrine Violet
-    type: variable-color
-    format: hsl-split-decimal
-    opacity: false
-    default: '#552fd0'
+      - label: Espresso Amber
+        value: am-preset-amber
+      - label: Rose Quartz
+        value: am-preset-rose
+      - label: Glacier Frost
+        value: am-preset-glacier
   - id: am-window-opacity
     title: Glass opacity
-    description: From clearest glass (0) to heavy frost (0.8). Needs Translucent window on (Settings, Appearance)
+    description: From crystal clear (0) to heavy frost (0.8). Requires Translucent window on (Settings, Appearance)
     type: variable-number-slider
     default: 0.35
     min: 0
     max: 0.8
     step: 0.01
+  - id: am-glass-darkness
+    title: Glass darkness
+    description: Deepens glass mood without reducing transparency. Lower for luminous crystal, higher for dark smoked glass
+    type: variable-number-slider
+    default: 0.45
+    min: 0
+    max: 1
+    step: 0.02
+  - id: am-tint
+    title: Custom tint
+    description: Any colour. Surfaces, hovers, tags and selection all follow it. Used when Glass preset is Ametrine Violet (Custom)
+    type: variable-color
+    format: hsl-split-decimal
+    opacity: false
+    default: '#552fd0'
   - id: am-accent
     title: Accent
     description: Links, selection, checkboxes. Ice blue keeps the most contrast for colour-blind reading
@@ -87,14 +95,6 @@ settings:
         value: am-accent-amber
       - label: Obsidian accent color
         value: am-accent-obsidian
-  - id: am-blur
-    title: Glass blur
-    type: variable-number-slider
-    default: 24
-    min: 0
-    max: 48
-    step: 4
-    format: px
   - id: am-heading-reading
     title: Reading
     type: heading
@@ -219,6 +219,13 @@ body {
   --am-k: calc(var(--am-tint-s) / 0.63);
   --am-hue: var(--am-tint-h);
   --am-window-opacity: 0.35;
+  --am-glass-darkness: 0.45;
+  --am-preset-alpha: 1;
+  --am-preset-alpha-light: 1;
+  --am-preset-s-dark: 68%;
+  --am-preset-l-dark: 22%;
+  --am-preset-s-light: 56%;
+  --am-preset-l-light: 97%;
 
   /* Mapped Obsidian tokens (colour values live in the palettes) */
   --background-primary: var(--am-base);
@@ -536,14 +543,22 @@ body {
   --am-recess: hsl(var(--am-hue) var(--am-sat) 10.5% / 0.7);
   --am-field: hsl(var(--am-hue) var(--am-sat) 12.5%);
   --am-code-bg: hsl(var(--am-hue) var(--am-sat) 10.5%);
-  /* Window glass: smoked violet glass across the full slider range.
-     0 is clear vivid glass (0.16), 0.35 default balances vivid backdrop glow
-     with crisp text (0.46), and 0.8 reaches deep smoked glass (0.84). */
-  --am-translucent: hsl(var(--am-hue) calc(50% * var(--am-k)) calc(8% - 3% * var(--am-window-opacity)) / calc(0.16 + 0.85 * var(--am-window-opacity)));
-  --am-sheen: radial-gradient(90% 60% at 0% 0%, hsl(var(--am-hue) calc(70% * var(--am-k)) 38% / 0.12), transparent 60%);
-  --am-window-rim: inset 0 1px 0 hsl(var(--am-hue) calc(100% * var(--am-k)) 89% / 0.08);
-  --am-sheet-glass: transparent;
-  --am-code-glass: hsl(var(--am-hue) var(--am-sat) 3% / 0.3);
+  /* Window glass: full dynamic range from crystal clear (0.09 at 0) through
+     balanced luminous smoked glass (0.43 at 0.35) to deep dark smoke (0.86 at 0.8).
+     Glass darkness shifts depth (22% jewel lightness down to 5% obsidian) without losing translucency. */
+  --am-dark-alpha: calc((0.09 + 0.96 * var(--am-window-opacity)) * var(--am-preset-alpha));
+  --am-dark-light: calc(var(--am-preset-l-dark) - 17% * var(--am-glass-darkness));
+  --am-translucent: hsl(var(--am-hue) calc(var(--am-preset-s-dark) * var(--am-k)) var(--am-dark-light) / var(--am-dark-alpha));
+  --am-sheen:
+    radial-gradient(85% 60% at 0% 0%, hsl(var(--am-hue) calc(80% * var(--am-k)) 50% / calc(0.22 - 0.08 * var(--am-glass-darkness))), transparent 62%),
+    radial-gradient(70% 55% at 100% 100%, hsl(calc(var(--am-hue) + 26) calc(65% * var(--am-k)) 42% / calc(0.12 - 0.04 * var(--am-glass-darkness))), transparent 65%);
+  --am-window-rim: inset 0 1px 0 hsl(var(--am-hue) calc(90% * var(--am-k)) 90% / 0.14);
+  --am-sheet-glass: hsl(var(--am-hue) var(--am-sat) 4% / calc(0.08 * var(--am-window-opacity)));
+  --am-code-glass: hsl(var(--am-hue) var(--am-sat) 3% / 0.28);
+  --am-settings-scrim: hsl(var(--am-hue) calc(20% * var(--am-k)) 4% / 0.16);
+  --am-settings-glass: hsl(var(--am-hue) calc(var(--am-preset-s-dark) * var(--am-k)) var(--am-dark-light) / calc(0.26 + 0.56 * var(--am-window-opacity)));
+  --am-settings-nav-glass: hsl(var(--am-hue) var(--am-sat) 6% / 0.24);
+  --am-settings-card: hsl(var(--am-hue) var(--am-sat) 12% / 0.36);
   --am-inline-code: hsl(var(--am-hue) calc(40% * var(--am-k)) 85% / 0.08);
 
   --am-hover: hsl(var(--am-hue) calc(40% * var(--am-k)) 80% / 0.07);
@@ -648,11 +663,17 @@ body {
   --am-recess: hsl(var(--am-hue) var(--am-sat) 96.5% / 0.75);
   --am-field: hsl(0 0% 100%);
   --am-code-bg: hsl(var(--am-hue) var(--am-sat) 96.5%);
-  --am-translucent: hsl(var(--am-hue) calc(42% * var(--am-k)) 96% / calc(1.15 * var(--am-window-opacity) * var(--am-window-opacity) * var(--am-window-opacity) + 0.04 * var(--am-window-opacity)));
-  --am-sheen: none;
+  --am-light-alpha: calc((1.15 * var(--am-window-opacity) * var(--am-window-opacity) * var(--am-window-opacity) + 0.06 * var(--am-window-opacity)) * var(--am-preset-alpha-light));
+  --am-light-l: calc(var(--am-preset-l-light) - 8% * var(--am-glass-darkness));
+  --am-translucent: hsl(var(--am-hue) calc(var(--am-preset-s-light) * var(--am-k)) var(--am-light-l) / var(--am-light-alpha));
+  --am-sheen: radial-gradient(85% 60% at 0% 0%, hsl(var(--am-hue) calc(75% * var(--am-k)) 74% / 0.14), transparent 62%);
   --am-window-rim: inset 0 1px 0 rgb(255 255 255 / 0.6);
   --am-sheet-glass: transparent;
   --am-code-glass: hsl(var(--am-hue) var(--am-sat) 99% / 0.2);
+  --am-settings-scrim: hsl(var(--am-hue) calc(20% * var(--am-k)) 20% / 0.06);
+  --am-settings-glass: hsl(var(--am-hue) calc(var(--am-preset-s-light) * var(--am-k)) var(--am-light-l) / calc(0.36 + 0.44 * var(--am-window-opacity)));
+  --am-settings-nav-glass: hsl(var(--am-hue) var(--am-sat) 96% / 0.24);
+  --am-settings-card: hsl(var(--am-hue) var(--am-sat) 99% / 0.42);
   --am-inline-code: var(--am-raised-2);
 
   --am-hover: hsl(var(--am-hue) calc(30% * var(--am-k)) 30% / 0.06);
@@ -813,15 +834,204 @@ body.am-font-editorial {
   }
 }
 
-/* Glass presets. They outrank the tint picker; Ametrine Violet has no
-   rule, so the picker (default violet) decides. */
-body.css-settings-manager.am-preset-clear, body.am-preset-clear { --am-tint-h: 220; --am-tint-s: 0.14; }
-body.css-settings-manager.am-preset-midnight, body.am-preset-midnight { --am-tint-h: 222; --am-tint-s: 0.72; }
-body.css-settings-manager.am-preset-smoke, body.am-preset-smoke { --am-tint-h: 250; --am-tint-s: 0; }
-body.css-settings-manager.am-preset-amethyst, body.am-preset-amethyst { --am-tint-h: 282; --am-tint-s: 0.74; }
-body.css-settings-manager.am-preset-emerald, body.am-preset-emerald { --am-tint-h: 158; --am-tint-s: 0.55; }
-body.css-settings-manager.am-preset-ember, body.am-preset-ember { --am-tint-h: 24; --am-tint-s: 0.58; }
-body.css-settings-manager.am-preset-ocean, body.am-preset-ocean { --am-tint-h: 192; --am-tint-s: 0.66; }
+/* Curated glass presets. Specificity (0,3,1) outranks Style Settings' injected
+   body.theme-*.css-settings-manager custom tint rules; Ametrine Violet (Custom)
+   has no override so Custom tint decides. Legacy 1.1 class names stay aliased. */
+
+/* Crystal Clear: neutral pure glass, silver specular rim, maximum wallpaper clarity */
+body.theme-dark.css-settings-manager.am-preset-clear,
+body.theme-dark.am-preset-clear,
+body.theme-light.css-settings-manager.am-preset-clear,
+body.theme-light.am-preset-clear {
+  --am-tint-h: 215;
+  --am-tint-s: 0.04;
+  --am-preset-alpha: 0.62;
+  --am-preset-alpha-light: 0.35;
+  --am-preset-l-dark: 24%;
+}
+body.theme-dark.css-settings-manager.am-preset-clear,
+body.theme-dark.am-preset-clear {
+  --am-sheen: radial-gradient(90% 55% at 50% 0%, rgb(255 255 255 / 0.09), transparent 62%);
+  --am-window-rim: inset 0 1px 0 rgb(255 255 255 / 0.24);
+}
+body.theme-light.css-settings-manager.am-preset-clear,
+body.theme-light.am-preset-clear {
+  --am-sheen: none;
+  --am-window-rim: inset 0 1px 0 rgb(255 255 255 / 0.72);
+}
+
+/* Smoked Obsidian: deep monochrome charcoal-black editorial glass */
+body.theme-dark.css-settings-manager.am-preset-obsidian,
+body.theme-dark.am-preset-obsidian,
+body.theme-light.css-settings-manager.am-preset-obsidian,
+body.theme-light.am-preset-obsidian,
+body.theme-dark.css-settings-manager.am-preset-smoke,
+body.theme-dark.am-preset-smoke,
+body.theme-light.css-settings-manager.am-preset-smoke,
+body.theme-light.am-preset-smoke {
+  --am-tint-h: 240;
+  --am-tint-s: 0.02;
+  --am-preset-l-dark: 10%;
+  --am-preset-l-light: 91%;
+  --am-preset-alpha: 1.12;
+  --am-preset-alpha-light: 1.15;
+}
+body.theme-dark.css-settings-manager.am-preset-obsidian,
+body.theme-dark.am-preset-obsidian,
+body.theme-dark.css-settings-manager.am-preset-smoke,
+body.theme-dark.am-preset-smoke {
+  --am-sheen: radial-gradient(85% 50% at 0% 0%, rgb(255 255 255 / 0.045), transparent 58%);
+  --am-window-rim: inset 0 1px 0 rgb(255 255 255 / 0.14);
+}
+body.theme-light.css-settings-manager.am-preset-obsidian,
+body.theme-light.am-preset-obsidian,
+body.theme-light.css-settings-manager.am-preset-smoke,
+body.theme-light.am-preset-smoke {
+  --am-sheen: radial-gradient(85% 55% at 0% 0%, rgb(30 32 40 / 0.08), transparent 62%);
+}
+
+/* Midnight Sapphire: royal cobalt-blue glass with cool azure sheen */
+body.theme-dark.css-settings-manager.am-preset-sapphire,
+body.theme-dark.am-preset-sapphire,
+body.theme-light.css-settings-manager.am-preset-sapphire,
+body.theme-light.am-preset-sapphire,
+body.theme-dark.css-settings-manager.am-preset-midnight,
+body.theme-dark.am-preset-midnight,
+body.theme-light.css-settings-manager.am-preset-midnight,
+body.theme-light.am-preset-midnight {
+  --am-tint-h: 222;
+  --am-tint-s: 0.82;
+  --am-preset-s-dark: 78%;
+  --am-preset-l-dark: 22%;
+}
+body.theme-dark.css-settings-manager.am-preset-sapphire,
+body.theme-dark.am-preset-sapphire,
+body.theme-dark.css-settings-manager.am-preset-midnight,
+body.theme-dark.am-preset-midnight {
+  --am-sheen:
+    radial-gradient(85% 60% at 0% 0%, hsl(218 92% 52% / 0.26), transparent 62%),
+    radial-gradient(70% 55% at 100% 100%, hsl(198 85% 44% / 0.14), transparent 65%);
+  --am-window-rim: inset 0 1px 0 hsl(214 100% 88% / 0.18);
+}
+body.theme-light.css-settings-manager.am-preset-sapphire,
+body.theme-light.am-preset-sapphire,
+body.theme-light.css-settings-manager.am-preset-midnight,
+body.theme-light.am-preset-midnight {
+  --am-sheen: radial-gradient(85% 60% at 0% 0%, hsl(216 88% 68% / 0.18), transparent 62%);
+}
+
+/* Emerald Dusk: rich botanical bottle-green glass with jade sheen */
+body.theme-dark.css-settings-manager.am-preset-emerald,
+body.theme-dark.am-preset-emerald,
+body.theme-light.css-settings-manager.am-preset-emerald,
+body.theme-light.am-preset-emerald {
+  --am-tint-h: 158;
+  --am-tint-s: 0.76;
+  --am-preset-s-dark: 74%;
+  --am-preset-l-dark: 21%;
+}
+body.theme-dark.css-settings-manager.am-preset-emerald,
+body.theme-dark.am-preset-emerald {
+  --am-sheen:
+    radial-gradient(85% 60% at 0% 0%, hsl(156 82% 44% / 0.26), transparent 62%),
+    radial-gradient(70% 55% at 100% 100%, hsl(174 75% 36% / 0.14), transparent 65%);
+  --am-window-rim: inset 0 1px 0 hsl(156 90% 85% / 0.17);
+}
+body.theme-light.css-settings-manager.am-preset-emerald,
+body.theme-light.am-preset-emerald {
+  --am-sheen: radial-gradient(85% 60% at 0% 0%, hsl(158 70% 62% / 0.18), transparent 62%);
+}
+
+/* Espresso Amber: warm smoked bronze-amber glass */
+body.theme-dark.css-settings-manager.am-preset-amber,
+body.theme-dark.am-preset-amber,
+body.theme-light.css-settings-manager.am-preset-amber,
+body.theme-light.am-preset-amber,
+body.theme-dark.css-settings-manager.am-preset-ember,
+body.theme-dark.am-preset-ember,
+body.theme-light.css-settings-manager.am-preset-ember,
+body.theme-light.am-preset-ember {
+  --am-tint-h: 28;
+  --am-tint-s: 0.78;
+  --am-preset-s-dark: 76%;
+  --am-preset-l-dark: 21%;
+}
+body.theme-dark.css-settings-manager.am-preset-amber,
+body.theme-dark.am-preset-amber,
+body.theme-dark.css-settings-manager.am-preset-ember,
+body.theme-dark.am-preset-ember {
+  --am-sheen:
+    radial-gradient(85% 60% at 0% 0%, hsl(32 92% 48% / 0.26), transparent 62%),
+    radial-gradient(70% 55% at 100% 100%, hsl(16 80% 38% / 0.15), transparent 65%);
+  --am-window-rim: inset 0 1px 0 hsl(36 100% 88% / 0.17);
+}
+body.theme-light.css-settings-manager.am-preset-amber,
+body.theme-light.am-preset-amber,
+body.theme-light.css-settings-manager.am-preset-ember,
+body.theme-light.am-preset-ember {
+  --am-sheen: radial-gradient(85% 60% at 0% 0%, hsl(34 90% 68% / 0.19), transparent 62%);
+}
+
+/* Rose Quartz: refined plum-rose glass */
+body.theme-dark.css-settings-manager.am-preset-rose,
+body.theme-dark.am-preset-rose,
+body.theme-light.css-settings-manager.am-preset-rose,
+body.theme-light.am-preset-rose,
+body.theme-dark.css-settings-manager.am-preset-amethyst,
+body.theme-dark.am-preset-amethyst,
+body.theme-light.css-settings-manager.am-preset-amethyst,
+body.theme-light.am-preset-amethyst {
+  --am-tint-h: 332;
+  --am-tint-s: 0.72;
+  --am-preset-s-dark: 72%;
+  --am-preset-l-dark: 22%;
+}
+body.theme-dark.css-settings-manager.am-preset-rose,
+body.theme-dark.am-preset-rose,
+body.theme-dark.css-settings-manager.am-preset-amethyst,
+body.theme-dark.am-preset-amethyst {
+  --am-sheen:
+    radial-gradient(85% 60% at 0% 0%, hsl(334 84% 52% / 0.25), transparent 62%),
+    radial-gradient(70% 55% at 100% 100%, hsl(304 68% 42% / 0.14), transparent 65%);
+  --am-window-rim: inset 0 1px 0 hsl(334 100% 90% / 0.17);
+}
+body.theme-light.css-settings-manager.am-preset-rose,
+body.theme-light.am-preset-rose,
+body.theme-light.css-settings-manager.am-preset-amethyst,
+body.theme-light.am-preset-amethyst {
+  --am-sheen: radial-gradient(85% 60% at 0% 0%, hsl(334 82% 74% / 0.18), transparent 62%);
+}
+
+/* Glacier Frost: cool pale ice-slate glass */
+body.theme-dark.css-settings-manager.am-preset-glacier,
+body.theme-dark.am-preset-glacier,
+body.theme-light.css-settings-manager.am-preset-glacier,
+body.theme-light.am-preset-glacier,
+body.theme-dark.css-settings-manager.am-preset-ocean,
+body.theme-dark.am-preset-ocean,
+body.theme-light.css-settings-manager.am-preset-ocean,
+body.theme-light.am-preset-ocean {
+  --am-tint-h: 198;
+  --am-tint-s: 0.62;
+  --am-preset-s-dark: 64%;
+  --am-preset-l-dark: 24%;
+  --am-preset-alpha: 0.85;
+}
+body.theme-dark.css-settings-manager.am-preset-glacier,
+body.theme-dark.am-preset-glacier,
+body.theme-dark.css-settings-manager.am-preset-ocean,
+body.theme-dark.am-preset-ocean {
+  --am-sheen:
+    radial-gradient(85% 60% at 0% 0%, hsl(194 88% 58% / 0.24), transparent 62%),
+    radial-gradient(70% 55% at 100% 100%, hsl(210 60% 62% / 0.12), transparent 65%);
+  --am-window-rim: inset 0 1px 0 hsl(196 100% 92% / 0.2);
+}
+body.theme-light.css-settings-manager.am-preset-glacier,
+body.theme-light.am-preset-glacier,
+body.theme-light.css-settings-manager.am-preset-ocean,
+body.theme-light.am-preset-ocean {
+  --am-sheen: radial-gradient(85% 60% at 0% 0%, hsl(196 85% 72% / 0.18), transparent 62%);
+}
 
 /* 6. Workspace ----------------------------------------------------------- */
 
@@ -1800,7 +2010,23 @@ button:focus-visible,
 }
 
 /* 13. Settings --------------------------------------------------------- */
-/* One glass sheet: a quiet nav, grouped rows on a recessed slab, controls in the accent. */
+/* One glass sheet: live-previewing translucent surface in macOS translucency,
+   quiet nav, airy grouped controls in the accent. Reads tokens only. */
+@media (prefers-reduced-transparency: no-preference) {
+  body.is-translucent:not(.is-fullscreen) .modal-container:has(.mod-settings) .modal-bg {
+    background-color: var(--am-settings-scrim);
+  }
+  body.is-translucent:not(.is-fullscreen) .modal.mod-settings {
+    background-color: var(--am-settings-glass);
+    background-image: var(--am-sheen);
+    border-color: var(--am-glass-edge);
+    box-shadow: var(--am-window-rim), var(--am-glass-shadow-l);
+  }
+  body.is-translucent:not(.is-fullscreen) .modal.mod-settings .vertical-tab-header {
+    background-color: var(--am-settings-nav-glass);
+    border-inline-end: 1px solid var(--am-hairline);
+  }
+}
 .vertical-tab-header {
   background-color: var(--am-side);
 }
@@ -2037,9 +2263,50 @@ input[type="range"]:focus-visible {
   letter-spacing: 0.01em;
 }
 
-/* Style Settings: quiet section headings */
+/* Style Settings: Apple-crafted airy sections, crisp controls, live glass cards */
+.style-settings-container {
+  padding-inline-start: 0;
+  padding-block: 4px 12px;
+}
 .style-settings-heading {
   border-bottom-color: var(--am-hairline);
+  padding: 10px 12px;
+  border-radius: var(--radius-m);
+  transition: background-color var(--am-fast) ease-out;
+}
+.style-settings-heading:hover {
+  background-color: var(--am-hover);
+}
+.style-settings-heading .setting-item-name {
+  font-size: 0.98em;
+  font-weight: 620;
+  letter-spacing: -0.012em;
+  color: var(--am-text-strong);
+}
+.style-settings-container .setting-item:not(.setting-item-heading) {
+  padding: 12px 14px;
+  margin-block: 6px;
+  border-top: none;
+  border-radius: var(--radius-m);
+  background-color: var(--am-settings-card);
+  box-shadow: var(--am-rim), inset 0 0 0 1px var(--am-hairline);
+  transition: background-color var(--am-fast) ease-out, box-shadow var(--am-fast) ease-out;
+}
+.style-settings-container .setting-item:not(.setting-item-heading):hover {
+  background-color: var(--am-hover);
+  box-shadow: var(--am-rim), inset 0 0 0 1px var(--am-hairline-strong);
+}
+.style-settings-container .setting-item-info {
+  padding-inline-end: 16px;
+}
+.style-settings-container .setting-item-description {
+  font-size: 0.84em;
+  line-height: 1.48;
+  max-width: 44ch;
+}
+.style-settings-container .pickr .pcr-button {
+  border-radius: var(--radius-s);
+  box-shadow: var(--am-rim), 0 0 0 1px var(--am-hairline-strong);
 }
 
 /* Dataview tables share the Markdown table look */
