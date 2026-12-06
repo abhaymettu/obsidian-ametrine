@@ -1,7 +1,7 @@
 /*
   Ametrine
   A dark glass theme for Obsidian, violet by default, any tint you pick.
-  Version 1.1.0, MIT License.
+  Version 1.1.1, MIT License.
 
   Layout of this file
   1. Style Settings
@@ -648,11 +648,11 @@ body {
   --am-recess: hsl(var(--am-hue) var(--am-sat) 96.5% / 0.75);
   --am-field: hsl(0 0% 100%);
   --am-code-bg: hsl(var(--am-hue) var(--am-sat) 96.5%);
-  --am-translucent: hsl(var(--am-hue) var(--am-sat) 97% / calc(0.16 + var(--am-window-opacity)));
+  --am-translucent: hsl(var(--am-hue) calc(34% * var(--am-k)) 97% / calc(0.04 + 0.46 * var(--am-window-opacity)));
   --am-sheen: none;
-  --am-window-rim: none;
-  --am-sheet-glass: hsl(var(--am-hue) calc(30% * var(--am-k)) 99.2% / 0.34);
-  --am-code-glass: hsl(var(--am-hue) var(--am-sat) 99% / 0.42);
+  --am-window-rim: inset 0 1px 0 rgb(255 255 255 / 0.52);
+  --am-sheet-glass: transparent;
+  --am-code-glass: hsl(var(--am-hue) var(--am-sat) 99% / 0.26);
   --am-inline-code: var(--am-raised-2);
 
   --am-hover: hsl(var(--am-hue) calc(30% * var(--am-k)) 30% / 0.06);
@@ -721,6 +721,12 @@ body {
   --graph-node-attachment: rgb(var(--am-mint));
   --graph-line: hsl(var(--am-hue) calc(25% * var(--am-k)) 30% / 0.22);
   --graph-text: var(--am-text-muted);
+}
+@media (prefers-color-scheme: dark) {
+  .theme-light {
+    /* Under dark macOS vibrancy, raise the light pearl veil so dark ink holds AA contrast */
+    --am-translucent: hsl(var(--am-hue) calc(34% * var(--am-k)) 97% / calc(0.30 + 0.45 * var(--am-window-opacity)));
+  }
 }
 
 
@@ -884,12 +890,18 @@ body.theme-dark.is-translucent .workspace {
     --status-bar-background: transparent;
     --status-bar-border-color: transparent;
   }
+  body.theme-light.is-translucent:not(.is-fullscreen) {
+    --am-inline-code: hsl(var(--am-hue) calc(30% * var(--am-k)) 25% / 0.07);
+    --am-rim: inset 0 1px 0 rgb(255 255 255 / 0.45);
+    --table-header-background: hsl(var(--am-hue) calc(30% * var(--am-k)) 25% / 0.05);
+    --titlebar-border-color: transparent;
+    --metadata-background: transparent;
+    --metadata-border-width: 0px;
+    --metadata-border-radius: 0px;
+  }
   body.is-translucent:not(.is-fullscreen) .workspace {
     --background-primary: transparent;
     --background-secondary: transparent;
-  }
-  body.theme-light.is-translucent:not(.is-fullscreen) .workspace-split.mod-root {
-    --am-base: var(--am-sheet-glass);
   }
 }
 
@@ -904,7 +916,7 @@ body.is-translucent .workspace {
   --canvas-background: transparent;
 }
 body.theme-dark .workspace :is(.workspace-split, .workspace-tabs, .workspace-tab-container, .workspace-leaf, .workspace-leaf-content, .workspace-tab-header-container, .view-header, .view-content, .markdown-source-view, .markdown-preview-view, .markdown-reading-view, .cm-editor, .cm-scroller, .cm-gutters, .metadata-container),
-body.is-translucent .workspace :is(.workspace-leaf-content, .view-header, .view-content, .markdown-source-view, .markdown-preview-view, .cm-editor, .cm-scroller, .metadata-container) {
+body.is-translucent .workspace :is(.workspace-split, .workspace-tabs, .workspace-leaf, .workspace-leaf-content, .workspace-tab-header-container, .view-header, .view-content, .markdown-source-view, .markdown-preview-view, .markdown-reading-view, .cm-editor, .cm-scroller, .cm-gutters, .metadata-container) {
   background-color: transparent;
 }
 
@@ -952,6 +964,18 @@ body.theme-light:not(.is-mobile) .workspace-split.mod-root .workspace-tab-contai
 body.theme-light:not(.is-mobile) .workspace-split.mod-root .workspace-tabs:not(.mod-top-left-space) .workspace-tab-container {
   margin-inline-start: 6px;
 }
+@media (prefers-reduced-transparency: no-preference) {
+  body.theme-light.is-translucent:not(.is-fullscreen):not(.is-mobile) .workspace-split.mod-root .workspace-tab-container {
+    background-color: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    margin: 0;
+  }
+  body.theme-light.is-translucent:not(.is-fullscreen):not(.is-mobile) .workspace-split.mod-root .workspace-tabs:not(.mod-top-left-space) .workspace-tab-container {
+    margin-inline-start: 0;
+  }
+}
 body.theme-light:not(.is-translucent) .workspace-split.mod-root .view-header {
   background-color: var(--am-base);
 }
@@ -994,6 +1018,12 @@ body.theme-light:not(.is-translucent) .workspace-split.mod-root .view-header {
 .theme-light .workspace .mod-root .workspace-tab-header.is-active {
   background-color: var(--am-glass-fill-strong);
   box-shadow: var(--am-rim), 0 0 0 1px var(--am-glass-edge), 0 4px 14px -6px rgb(0 0 0 / 0.35);
+}
+@media (prefers-reduced-transparency: no-preference) {
+  body.theme-light.is-translucent:not(.is-fullscreen) .workspace .mod-root .workspace-tab-header.is-active {
+    background-color: hsl(var(--am-hue) calc(30% * var(--am-k)) 99% / 0.42);
+    box-shadow: var(--am-rim), 0 0 0 1px var(--am-hairline);
+  }
 }
 .workspace .mod-root .workspace-tab-header .workspace-tab-header-inner {
   border-radius: inherit;
@@ -1059,11 +1089,13 @@ body.theme-light:not(.is-translucent) .workspace-split.mod-root .view-header {
 }
 /* Scroll edge: the note fades out where the clear status bar sits over it,
    so the two texts never collide. A mask, not a blur: nothing samples the backdrop. */
-body.theme-dark:not(.is-mobile) .workspace-split.mod-root :is(.markdown-source-view.mod-cm6 .cm-scroller, .markdown-preview-view) {
+body.theme-dark:not(.is-mobile) .workspace-split.mod-root :is(.markdown-source-view.mod-cm6 .cm-scroller, .markdown-preview-view),
+body.theme-light.is-translucent:not(.is-fullscreen):not(.is-mobile) .workspace-split.mod-root :is(.markdown-source-view.mod-cm6 .cm-scroller, .markdown-preview-view) {
   -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 52px), transparent calc(100% - 8px));
   mask-image: linear-gradient(to bottom, #000 calc(100% - 52px), transparent calc(100% - 8px));
 }
-.theme-light .status-bar {
+body.theme-light:not(.is-translucent) .status-bar,
+body.theme-light.is-translucent.is-fullscreen .status-bar {
   box-shadow: var(--am-rim);
 }
 
@@ -1306,6 +1338,13 @@ ul > li.task-list-item[data-task=">"],
 }
 .theme-light .metadata-container {
   box-shadow: var(--am-rim);
+}
+@media (prefers-reduced-transparency: no-preference) {
+  body.theme-light.is-translucent:not(.is-fullscreen) .metadata-container {
+    --metadata-padding: 4px 0 10px;
+    box-shadow: none;
+    border-bottom: 1px solid var(--am-hairline);
+  }
 }
 .theme-dark .metadata-container {
   --metadata-padding: 4px 0 10px;
