@@ -1,7 +1,7 @@
 /*
   Ametrine
   A dark glass theme for Obsidian, violet by default, any tint you pick.
-  Version 1.1.2, MIT License.
+  Version 1.1.3, MIT License.
 
   Layout of this file
   1. Style Settings
@@ -648,7 +648,7 @@ body {
   --am-recess: hsl(var(--am-hue) var(--am-sat) 96.5% / 0.75);
   --am-field: hsl(0 0% 100%);
   --am-code-bg: hsl(var(--am-hue) var(--am-sat) 96.5%);
-  --am-translucent: hsl(var(--am-hue) calc(42% * var(--am-k)) 96% / calc(0.42 * var(--am-window-opacity) * var(--am-window-opacity)));
+  --am-translucent: hsl(var(--am-hue) calc(42% * var(--am-k)) 96% / calc(0.30 * var(--am-window-opacity) * var(--am-window-opacity)));
   --am-sheen: none;
   --am-window-rim: inset 0 1px 0 rgb(255 255 255 / 0.6);
   --am-sheet-glass: transparent;
@@ -725,7 +725,7 @@ body {
 @media (prefers-color-scheme: dark) {
   .theme-light {
     /* Under dark macOS vibrancy, raise the light pearl veil so dark ink holds AA contrast */
-    --am-translucent: hsl(var(--am-hue) calc(34% * var(--am-k)) 97% / calc(0.30 + 0.45 * var(--am-window-opacity)));
+    --am-translucent: hsl(var(--am-hue) calc(34% * var(--am-k)) 97% / calc(0.26 + 0.40 * var(--am-window-opacity)));
   }
 }
 
@@ -906,6 +906,7 @@ body.theme-dark.is-translucent .workspace {
   }
   body.is-translucent:not(.is-fullscreen) .workspace {
     --background-primary: transparent;
+    --background-primary-alt: var(--am-code-glass);
     --background-secondary: transparent;
   }
 }
