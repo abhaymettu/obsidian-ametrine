@@ -1,7 +1,7 @@
 /*
   Ametrine
   A dark glass theme for Obsidian, violet by default, any tint you pick.
-  Version 1.1.1, MIT License.
+  Version 1.1.2, MIT License.
 
   Layout of this file
   1. Style Settings
@@ -648,11 +648,11 @@ body {
   --am-recess: hsl(var(--am-hue) var(--am-sat) 96.5% / 0.75);
   --am-field: hsl(0 0% 100%);
   --am-code-bg: hsl(var(--am-hue) var(--am-sat) 96.5%);
-  --am-translucent: hsl(var(--am-hue) calc(34% * var(--am-k)) 97% / calc(0.04 + 0.46 * var(--am-window-opacity)));
+  --am-translucent: hsl(var(--am-hue) calc(42% * var(--am-k)) 96% / calc(0.42 * var(--am-window-opacity) * var(--am-window-opacity)));
   --am-sheen: none;
-  --am-window-rim: inset 0 1px 0 rgb(255 255 255 / 0.52);
+  --am-window-rim: inset 0 1px 0 rgb(255 255 255 / 0.6);
   --am-sheet-glass: transparent;
-  --am-code-glass: hsl(var(--am-hue) var(--am-sat) 99% / 0.26);
+  --am-code-glass: hsl(var(--am-hue) var(--am-sat) 99% / 0.2);
   --am-inline-code: var(--am-raised-2);
 
   --am-hover: hsl(var(--am-hue) calc(30% * var(--am-k)) 30% / 0.06);
@@ -851,6 +851,10 @@ body.is-translucent:not(.is-fullscreen) .app-container {
   background-image: var(--am-sheen);
   box-shadow: var(--am-window-rim);
 }
+/* Obsidian also paints --workspace-background-translucent on .titlebar, which sits inside .app-container */
+body.is-translucent:not(.is-fullscreen) .titlebar {
+  background-color: transparent;
+}
 @media (prefers-reduced-transparency: reduce) {
   body.is-translucent:not(.is-fullscreen) .app-container {
     background-color: var(--am-canvas);
@@ -891,8 +895,9 @@ body.theme-dark.is-translucent .workspace {
     --status-bar-border-color: transparent;
   }
   body.theme-light.is-translucent:not(.is-fullscreen) {
+    --am-text: hsl(var(--am-hue) calc(20% * var(--am-k)) 10%);
     --am-inline-code: hsl(var(--am-hue) calc(30% * var(--am-k)) 25% / 0.07);
-    --am-rim: inset 0 1px 0 rgb(255 255 255 / 0.45);
+    --am-rim: inset 0 1px 0 rgb(255 255 255 / 0.6);
     --table-header-background: hsl(var(--am-hue) calc(30% * var(--am-k)) 25% / 0.05);
     --titlebar-border-color: transparent;
     --metadata-background: transparent;
@@ -1021,8 +1026,8 @@ body.theme-light:not(.is-translucent) .workspace-split.mod-root .view-header {
 }
 @media (prefers-reduced-transparency: no-preference) {
   body.theme-light.is-translucent:not(.is-fullscreen) .workspace .mod-root .workspace-tab-header.is-active {
-    background-color: hsl(var(--am-hue) calc(30% * var(--am-k)) 99% / 0.42);
-    box-shadow: var(--am-rim), 0 0 0 1px var(--am-hairline);
+    background-color: hsl(var(--am-hue) calc(30% * var(--am-k)) 99% / 0.34);
+    box-shadow: var(--am-rim), 0 0 0 1px rgb(255 255 255 / 0.55), 0 1px 3px rgb(0 0 0 / 0.06);
   }
 }
 .workspace .mod-root .workspace-tab-header .workspace-tab-header-inner {
@@ -1393,6 +1398,14 @@ a.tag {
   border: 1px solid var(--am-hairline);
   box-shadow: var(--am-rim);
   padding: 14px 16px;
+}
+@media (prefers-reduced-transparency: no-preference) {
+  body.theme-light.is-translucent:not(.is-fullscreen) .markdown-rendered pre {
+    border-color: rgb(255 255 255 / 0.55);
+  }
+  body.theme-light.is-translucent:not(.is-fullscreen) .callout {
+    box-shadow: var(--am-rim), inset 0 0 0 1px rgb(255 255 255 / 0.45);
+  }
 }
 .markdown-source-view.mod-cm6 .cm-line.HyperMD-codeblock {
   border-inline: 1px solid var(--am-hairline);

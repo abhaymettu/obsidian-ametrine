@@ -62,6 +62,9 @@ for layer in ('.workspace-leaf', '.markdown-reading-view', '.markdown-source-vie
                and re.search(r'background-color:\s*transparent\b', b)
                for sel, b in rules for s in split_selectors(sel)):
         fails.append(f'body.is-translucent does not clear {layer} to transparent')
+if not any('body.is-translucent:not(.is-fullscreen) .titlebar' in split_selectors(sel)
+           and re.search(r'background-color:\s*transparent\b', b) for sel, b in rules):
+    fails.append('body.is-translucent:not(.is-fullscreen) .titlebar is not cleared to transparent')
 if fails:
     print('translucency: FAIL\n  ' + '\n  '.join(fails)); sys.exit(1)
 print('ok translucency: light note pane and layers clear while translucent, fullscreen falls back to --am-canvas')
