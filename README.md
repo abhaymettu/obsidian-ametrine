@@ -23,15 +23,15 @@ A smoked-glass theme for Obsidian. On macOS your desktop shows through the whole
 
 ### Light glass
 
-![Light mode with a note beside a Bases card view](docs/preview/02-light-glass.png)
+![Light mode with a note beside a Bases run ledger](docs/preview/02-light-glass.png)
 
 ### Presets and Style Settings
 
-![Style Settings panel and the Ember, Deep Ocean and Amethyst light presets](docs/preview/03-tints-style-settings.png)
+![Style Settings panel beside Emerald Dusk, Midnight Sapphire and Espresso Amber](docs/preview/03-tints-style-settings.png)
 
 ### Graph and cards
 
-![Graph view with colour groups beside a Dataview table shown as cards](docs/preview/04-canvas-graph-cards.png)
+![Graph view with colour groups beside a Bases experiment card grid](docs/preview/04-canvas-graph-cards.png)
 
 ### Command palette
 
