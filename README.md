@@ -27,7 +27,7 @@ A smoked-glass theme for Obsidian. On macOS your desktop shows through the whole
 
 ### Presets and Style Settings
 
-![Style Settings panel and the Ember, Deep Ocean and Amethyst light presets](docs/preview/03-tints-style-settings.png)
+![Style Settings panel alongside Emerald Dusk, Crimson Ember, and Glacier Frost light across four glass transparency levels](docs/preview/03-tints-style-settings.png)
 
 ### Graph and cards
 
